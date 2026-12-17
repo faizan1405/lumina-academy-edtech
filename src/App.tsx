@@ -1,0 +1,264 @@
+import { useEffect, useState } from 'react';
+import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowRight, Play, Award } from 'lucide-react';
+import { COURSES_DATA } from './data/courses';
+import { Navbar } from './components/Navbar';
+import { CustomCursor } from './components/CustomCursor';
+import { HeroCourseDeck } from './components/HeroCourseDeck';
+import { MagneticButton } from './components/MagneticButton';
+import { TextReveal } from './components/TextReveal';
+import { CoursesCatalog } from './components/CoursesCatalog';
+import { LearningExperience } from './components/LearningExperience';
+import { MentorsSection } from './components/MentorsSection';
+import { CourseDetailPage } from './components/CourseDetailPage';
+import { Footer } from './components/Footer';
+import { EnrollModal } from './components/EnrollModal';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const MARQUEE_SUBJECTS = [
+  'PRODUCT DESIGN',
+  'LEADERSHIP & STRATEGY',
+  'APPLIED DATA SCIENCE',
+  'VISUAL STORYTELLING',
+  'BRAND ARCHITECTURE',
+  'EXECUTIVE COMMUNICATION',
+  'CREATIVE DIRECTION',
+  'SYSTEMS THINKING',
+];
+
+function getCourseIdFromPath(): string | null {
+  const match = window.location.pathname.match(/^\/courses\/([^/]+)\/?$/);
+  if (!match) return null;
+  const slug = match[1];
+  return COURSES_DATA.some((c) => c.id === slug) ? slug : null;
+}
+
+export function App() {
+  const [activeCourseId, setActiveCourseId] = useState<string | null>(() =>
+    getCourseIdFromPath()
+  );
+  const [enrollOpen, setEnrollOpen] = useState(false);
+  const [selectedCourse, setSelectedCourse] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setActiveCourseId(getCourseIdFromPath());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
+
+    lenis.on('scroll', ScrollTrigger.update);
+
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    return () => {
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+    };
+  }, []);
+
+  const navigateToCourse = (courseId: string) => {
+    window.history.pushState({}, '', `/courses/${courseId}`);
+    setActiveCourseId(courseId);
+  };
+
+  const navigateHome = () => {
+    window.history.pushState({}, '', '/');
+    setActiveCourseId(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenEnroll = (courseTitle?: string) => {
+    setSelectedCourse(courseTitle);
+    setEnrollOpen(true);
+  };
+
+  const activeCourse = activeCourseId
+    ? COURSES_DATA.find((c) => c.id === activeCourseId) || null
+    : null;
+
+  return (
+    <div className="min-h-screen bg-[#FAF8F5] text-[#18181B] relative overflow-x-clip">
+      <CustomCursor />
+      <Navbar
+        onOpenEnroll={() => handleOpenEnroll(activeCourse?.title)}
+        onNavigateHome={navigateHome}
+        onOpenCoursePage={navigateToCourse}
+      />
+
+      {activeCourse ? (
+        <CourseDetailPage
+          course={activeCourse}
+          onBackHome={navigateHome}
+          onNavigateCourse={navigateToCourse}
+          onEnroll={(title) => handleOpenEnroll(title)}
+        />
+      ) : (
+        <>
+          {/* HERO SECTION */}
+          <section
+            id="hero"
+            className="relative min-h-screen flex items-center pt-28 pb-16 px-6 max-w-7xl mx-auto"
+          >
+            <div className="pointer-events-none absolute top-24 left-10 w-[380px] h-[380px] rounded-full bg-[#143D30]/[0.06] blur-[120px]" />
+            <div className="pointer-events-none absolute bottom-12 right-12 w-[360px] h-[360px] rounded-full bg-[#C2410C]/[0.07] blur-[120px]" />
+
+            <div className="grid lg:grid-cols-12 gap-12 items-center w-full z-10">
+              <div className="lg:col-span-6">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E7E2D8] text-xs font-semibold text-[#143D30] mb-7 shadow-xs">
+                  <Award className="w-3.5 h-3.5 text-[#C2410C]" />
+                  <span>SPRING COHORT • ENROLLMENT OPEN</span>
+                </div>
+
+                <TextReveal
+                  as="h1"
+                  immediate
+                  stagger={0.06}
+                  className="font-serif text-4xl sm:text-6xl lg:text-[4.25rem] font-semibold tracking-tight text-[#18181B] leading-[1.06] mb-6"
+                >
+                  Learn with depth, craft, and purpose.
+                </TextReveal>
+
+                <TextReveal
+                  as="p"
+                  immediate
+                  delay={0.35}
+                  stagger={0.02}
+                  className="text-[#52525B] text-base sm:text-xl max-w-xl leading-relaxed mb-10"
+                >
+                  Cohort-based courses in design, leadership, data, and storytelling—taught live by world-class practitioners.
+                </TextReveal>
+
+                <div className="flex flex-wrap items-center gap-4">
+                  <MagneticButton
+                    onClick={() => handleOpenEnroll(undefined)}
+                    className="group btn-sweep inline-flex items-center gap-2.5 rounded-full bg-[#143D30] px-7 py-4 text-sm sm:text-base font-semibold text-white shadow-[0_14px_30px_rgba(20,61,48,0.22)] transition-all"
+                  >
+                    <span>Explore Enrollment</span>
+                    <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5" />
+                  </MagneticButton>
+
+                  <a
+                    href="#courses"
+                    className="group inline-flex items-center gap-2.5 rounded-full bg-white border border-[#E7E2D8] px-6 py-4 text-sm sm:text-base font-semibold text-[#18181B] hover:border-[#143D30] hover:bg-[#143D30]/[0.04] hover:-translate-y-0.5 transition-all duration-300"
+                  >
+                    <Play className="w-4 h-4 text-[#C2410C] transition-transform duration-300 group-hover:scale-125" />
+                    <span>Browse Courses</span>
+                  </a>
+                </div>
+
+                {/* Key Metrics */}
+                <div className="mt-12 pt-8 border-t border-[#E7E2D8] grid grid-cols-3 gap-6 max-w-lg">
+                  <div>
+                    <div className="font-serif text-2xl sm:text-3xl font-bold text-[#143D30]">
+                      18.4k
+                    </div>
+                    <div className="text-xs font-medium text-[#52525B] mt-1">
+                      Global Alumni
+                    </div>
+                  </div>
+                  <div>
+                    <div className="font-serif text-2xl sm:text-3xl font-bold text-[#C2410C]">
+                      4.9/5
+                    </div>
+                    <div className="text-xs font-medium text-[#52525B] mt-1">
+                      Course Rating
+                    </div>
+                  </div>
+                  <div>
+                    <div className="font-serif text-2xl sm:text-3xl font-bold text-[#18181B]">
+                      94%
+                    </div>
+                    <div className="text-xs font-medium text-[#52525B] mt-1">
+                      Completion Rate
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* 3D Perspective Real Photography & Course Deck */}
+              <div className="lg:col-span-6">
+                <HeroCourseDeck
+                  onOpenFeaturedCourse={() => navigateToCourse('product-design')}
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* SUBJECT MARQUEE */}
+          <div className="border-y border-[#E7E2D8] bg-white py-5 overflow-hidden">
+            <div className="animate-marquee flex items-center gap-10">
+              {[...MARQUEE_SUBJECTS, ...MARQUEE_SUBJECTS].map((item, idx) => (
+                <div key={idx} className="flex items-center gap-10 shrink-0">
+                  <span className="font-serif italic text-base sm:text-lg font-medium tracking-wide text-[#3F3F46]">
+                    {item}
+                  </span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#C2410C]" />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <CoursesCatalog onOpenCoursePage={navigateToCourse} />
+          <LearningExperience />
+          <MentorsSection />
+
+          {/* FINAL CTA */}
+          <section className="py-24 px-6 max-w-5xl mx-auto">
+            <div className="bg-[#143D30] text-white rounded-[2.25rem] p-10 sm:p-16 text-center relative overflow-hidden shadow-[0_28px_70px_rgba(20,61,48,0.22)]">
+              <span className="text-xs font-semibold uppercase tracking-[0.25em] text-[#FDE68A] block mb-4">
+                Start Learning Today
+              </span>
+              <TextReveal
+                as="h2"
+                className="font-serif text-3xl sm:text-5xl font-semibold text-white max-w-2xl mx-auto leading-[1.1] mb-6"
+              >
+                Invest in skills that compound for a lifetime.
+              </TextReveal>
+              <p className="text-emerald-100/80 max-w-xl mx-auto mb-9 text-base">
+                Join our upcoming spring cohort and learn alongside ambitious designers, leaders, and creators.
+              </p>
+              <MagneticButton
+                onClick={() => handleOpenEnroll(undefined)}
+                className="group inline-flex items-center gap-2.5 rounded-full bg-white text-[#143D30] px-8 py-4 text-sm sm:text-base font-semibold hover:bg-[#FDE68A] transition-colors"
+              >
+                <span>Reserve Your Seat</span>
+                <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5" />
+              </MagneticButton>
+            </div>
+          </section>
+        </>
+      )}
+
+      {/* FOOTER */}
+      <Footer
+        onNavigateHome={navigateHome}
+        onOpenCoursePage={navigateToCourse}
+        onOpenEnroll={() => handleOpenEnroll(activeCourse?.title)}
+      />
+
+      <EnrollModal
+        isOpen={enrollOpen}
+        initialCourse={selectedCourse}
+        onClose={() => setEnrollOpen(false)}
+      />
+    </div>
+  );
+}
+
+export default App;
