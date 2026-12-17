@@ -193,9 +193,7 @@ export function App() {
 
               {/* 3D Perspective Real Photography & Course Deck */}
               <div className="lg:col-span-6">
-                <HeroCourseDeck
-                  onOpenFeaturedCourse={() => navigateToCourse('product-design')}
-                />
+                <HeroCourseDeck onOpenCoursePage={navigateToCourse} />
               </div>
             </div>
           </section>
