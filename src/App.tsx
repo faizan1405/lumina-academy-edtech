@@ -67,20 +67,70 @@ export function App() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
-    // Hero scrubbed parallax
+    // Hero scrubbed parallax + Editorial Trust Bar + Final CTA scrubbed scale
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const ctx = gsap.context(() => {
-      if (!prefersReduced && document.querySelector('#hero-parallax-deck')) {
-        gsap.to('#hero-parallax-deck', {
-          yPercent: 12,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#hero',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: true,
-          },
-        });
+      if (!prefersReduced) {
+        if (document.querySelector('#hero-parallax-deck')) {
+          gsap.to('#hero-parallax-deck', {
+            yPercent: -10,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '#hero',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+            },
+          });
+        }
+        if (document.querySelector('#hero-copy-parallax')) {
+          gsap.to('#hero-copy-parallax', {
+            y: -28,
+            opacity: 0.45,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '#hero',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+            },
+          });
+        }
+        if (document.querySelector('#trust-bar')) {
+          gsap.fromTo(
+            '.trust-pillar',
+            { y: 28, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.75,
+              stagger: 0.1,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: '#trust-bar',
+                start: 'top 88%',
+                toggleActions: 'play none none reverse',
+              },
+            }
+          );
+        }
+        if (document.querySelector('#final-cta-card')) {
+          gsap.fromTo(
+            '#final-cta-card',
+            { scale: 0.9, y: 40 },
+            {
+              scale: 1,
+              y: 0,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: '#final-cta-card',
+                start: 'top 90%',
+                end: 'top 40%',
+                scrub: 1,
+              },
+            }
+          );
+        }
       }
     });
 
@@ -138,7 +188,7 @@ export function App() {
             <div className="pointer-events-none absolute bottom-12 right-12 w-[360px] h-[360px] rounded-full bg-[#C2410C]/[0.07] blur-[120px]" />
 
             <div className="grid lg:grid-cols-12 gap-12 items-center w-full z-10">
-              <div className="lg:col-span-6">
+              <div id="hero-copy-parallax" className="lg:col-span-6">
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E7E2D8] text-xs font-semibold text-[#143D30] mb-7 shadow-xs">
                   <Award className="w-3.5 h-3.5 text-[#C2410C]" />
                   <span>SPRING COHORT • ENROLLMENT OPEN</span>
@@ -232,9 +282,9 @@ export function App() {
           </div>
 
           {/* EDITORIAL TRUST BAR (Aurum Benchmark Rhythm) */}
-          <div className="bg-[#143D30] text-white border-y border-white/10">
+          <div id="trust-bar" className="bg-[#143D30] text-white border-y border-white/10">
             <div className="max-w-6xl mx-auto px-6 py-7 grid grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className="flex items-start gap-3">
+              <div className="trust-pillar flex items-start gap-3">
                 <Video className="w-5 h-5 text-[#FDE68A] shrink-0 mt-0.5" />
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-white">
@@ -245,7 +295,7 @@ export function App() {
                   </div>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
+              <div className="trust-pillar flex items-start gap-3">
                 <MessageSquare className="w-5 h-5 text-[#FDE68A] shrink-0 mt-0.5" />
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-white">
@@ -256,7 +306,7 @@ export function App() {
                   </div>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
+              <div className="trust-pillar flex items-start gap-3">
                 <Briefcase className="w-5 h-5 text-[#FDE68A] shrink-0 mt-0.5" />
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-white">
@@ -267,7 +317,7 @@ export function App() {
                   </div>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
+              <div className="trust-pillar flex items-start gap-3">
                 <Globe className="w-5 h-5 text-[#FDE68A] shrink-0 mt-0.5" />
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-white">
@@ -288,7 +338,7 @@ export function App() {
 
           {/* FINAL CTA */}
           <section className="py-24 px-6 max-w-5xl mx-auto">
-            <div className="bg-[#143D30] text-white rounded-[2.25rem] p-10 sm:p-16 text-center relative overflow-hidden shadow-[0_28px_70px_rgba(20,61,48,0.22)]">
+            <div id="final-cta-card" className="bg-[#143D30] text-white rounded-[2.25rem] p-10 sm:p-16 text-center relative overflow-hidden shadow-[0_28px_70px_rgba(20,61,48,0.22)]">
               <span className="text-xs font-semibold uppercase tracking-[0.25em] text-[#FDE68A] block mb-4">
                 Start Learning Today
               </span>

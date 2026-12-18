@@ -38,17 +38,18 @@ export const CoursesCatalog: React.FC<CoursesCatalogProps> = ({ onOpenCoursePage
 
       gsap.fromTo(
         cards,
-        { y: 40, opacity: 0 },
+        { y: 65, scale: 0.94, opacity: 0 },
         {
           y: 0,
+          scale: 1,
           opacity: 1,
-          duration: 0.75,
-          stagger: 0.12,
+          duration: 0.9,
+          stagger: 0.14,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: gridRef.current,
             start: 'top 82%',
-            once: true,
+            toggleActions: 'play none none reverse',
           },
         }
       );
@@ -58,16 +59,39 @@ export const CoursesCatalog: React.FC<CoursesCatalogProps> = ({ onOpenCoursePage
         { clipPath: 'inset(0% 0% 100% 0%)' },
         {
           clipPath: 'inset(0% 0% 0% 0%)',
-          duration: 0.95,
-          stagger: 0.12,
+          duration: 1.05,
+          stagger: 0.14,
           ease: 'power4.out',
           scrollTrigger: {
             trigger: gridRef.current,
             start: 'top 82%',
-            once: true,
+            toggleActions: 'play none none reverse',
           },
         }
       );
+
+      // Scrubbed dual-column depth parallax on desktop
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 768px)', () => {
+        cards.forEach((card, idx) => {
+          gsap.fromTo(
+            card,
+            { y: idx % 2 === 0 ? 28 : -28 },
+            {
+              y: idx % 2 === 0 ? -18 : 18,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: gridRef.current,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 1,
+              },
+            }
+          );
+        });
+      });
+
+      return () => mm.revert();
     },
     { scope: gridRef, dependencies: [selectedCategory] }
   );

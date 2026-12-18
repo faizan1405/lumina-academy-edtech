@@ -68,7 +68,6 @@ export const ScrollStorySection: React.FC<ScrollStorySectionProps> = ({
   const playRef = useRef({ n: 0 });
 
   const [activeAct, setActiveAct] = useState(0);
-  const [progressPct, setProgressPct] = useState(0);
 
   // Preload all 3 high-res act photographs into offscreen Image objects
   useEffect(() => {
@@ -204,7 +203,6 @@ export const ScrollStorySection: React.FC<ScrollStorySectionProps> = ({
           if (railRef.current) {
             railRef.current.style.transform = `scaleX(${norm})`;
           }
-          setProgressPct(Math.round(norm * 100));
           const idx = Math.min(ACTS.length - 1, Math.floor((p / 3.0) * ACTS.length));
           setActiveAct(idx);
         },
@@ -275,7 +273,7 @@ export const ScrollStorySection: React.FC<ScrollStorySectionProps> = ({
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FDE68A] mb-6">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>GSAP ScrollTrigger Stage • Chapter {current.num} / 03</span>
+              <span>Chapter {current.num} / 03</span>
             </div>
 
             <h2 className="font-serif text-3xl sm:text-5xl lg:text-[3.5rem] font-semibold text-white leading-[1.08] mb-5 transition-all duration-300">
@@ -289,9 +287,6 @@ export const ScrollStorySection: React.FC<ScrollStorySectionProps> = ({
             <div className="flex flex-wrap items-center gap-4 mb-8">
               <span className="px-4 py-2 rounded-full bg-white/12 backdrop-blur-md border border-white/20 text-xs font-semibold text-[#FDE68A]">
                 {current.metric}
-              </span>
-              <span className="font-mono text-xs text-emerald-100/75">
-                SCRUBBED: {progressPct}%
               </span>
             </div>
 

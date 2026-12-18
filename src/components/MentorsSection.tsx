@@ -30,23 +30,31 @@ export const MentorsSection: React.FC = () => {
 
   useGSAP(
     () => {
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const cards = gsap.utils.toArray<HTMLElement>('.mentor-reveal-card');
-      gsap.fromTo(
-        cards,
-        { y: 45, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.85,
-          stagger: 0.16,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 80%',
-            once: true,
-          },
-        }
-      );
+      if (prefersReduced) {
+        gsap.set(cards, { x: 0, y: 0, opacity: 1 });
+        return;
+      }
+
+      cards.forEach((card, idx) => {
+        gsap.fromTo(
+          card,
+          { x: idx % 2 === 0 ? -45 : 45, y: 30, opacity: 0 },
+          {
+            x: 0,
+            y: 0,
+            opacity: 1,
+            duration: 0.95,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 78%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      });
     },
     { scope: sectionRef }
   );
