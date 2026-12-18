@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, Play, Award } from 'lucide-react';
+import { ArrowRight, Play, Award, Video, MessageSquare, Briefcase, Globe } from 'lucide-react';
 import { COURSES_DATA } from './data/courses';
 import { Navbar } from './components/Navbar';
 import { CustomCursor } from './components/CustomCursor';
@@ -10,6 +10,7 @@ import { HeroCourseDeck } from './components/HeroCourseDeck';
 import { MagneticButton } from './components/MagneticButton';
 import { TextReveal } from './components/TextReveal';
 import { CoursesCatalog } from './components/CoursesCatalog';
+import { ScrollStorySection } from './components/ScrollStorySection';
 import { LearningExperience } from './components/LearningExperience';
 import { MentorsSection } from './components/MentorsSection';
 import { CourseDetailPage } from './components/CourseDetailPage';
@@ -212,7 +213,58 @@ export function App() {
             </div>
           </div>
 
+          {/* EDITORIAL TRUST BAR (Aurum Benchmark Rhythm) */}
+          <div className="bg-[#143D30] text-white border-y border-white/10">
+            <div className="max-w-6xl mx-auto px-6 py-7 grid grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="flex items-start gap-3">
+                <Video className="w-5 h-5 text-[#FDE68A] shrink-0 mt-0.5" />
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-white">
+                    Live Studio Cohorts
+                  </div>
+                  <div className="text-xs text-emerald-100/75 mt-0.5">
+                    Interactive weekly sessions
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <MessageSquare className="w-5 h-5 text-[#FDE68A] shrink-0 mt-0.5" />
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-white">
+                    Direct Critique
+                  </div>
+                  <div className="text-xs text-emerald-100/75 mt-0.5">
+                    Feedback from senior leads
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <Briefcase className="w-5 h-5 text-[#FDE68A] shrink-0 mt-0.5" />
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-white">
+                    Portfolio Capstones
+                  </div>
+                  <div className="text-xs text-emerald-100/75 mt-0.5">
+                    Real-world flagship projects
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <Globe className="w-5 h-5 text-[#FDE68A] shrink-0 mt-0.5" />
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-white">
+                    Global Network
+                  </div>
+                  <div className="text-xs text-emerald-100/75 mt-0.5">
+                    18,400+ alumni worldwide
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <CoursesCatalog onOpenCoursePage={navigateToCourse} />
+          <ScrollStorySection onOpenEnroll={() => handleOpenEnroll(undefined)} />
           <LearningExperience />
           <MentorsSection />
 

@@ -26,7 +26,16 @@ export const CoursesCatalog: React.FC<CoursesCatalogProps> = ({ onOpenCoursePage
 
   useGSAP(
     () => {
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const cards = gsap.utils.toArray<HTMLElement>('.course-card-anim');
+      const images = gsap.utils.toArray<HTMLElement>('.course-clip-reveal');
+
+      if (prefersReduced) {
+        gsap.set(cards, { y: 0, opacity: 1 });
+        gsap.set(images, { clipPath: 'inset(0% 0% 0% 0%)' });
+        return;
+      }
+
       gsap.fromTo(
         cards,
         { y: 40, opacity: 0 },
@@ -36,6 +45,22 @@ export const CoursesCatalog: React.FC<CoursesCatalogProps> = ({ onOpenCoursePage
           duration: 0.75,
           stagger: 0.12,
           ease: 'power3.out',
+          scrollTrigger: {
+            trigger: gridRef.current,
+            start: 'top 82%',
+            once: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        images,
+        { clipPath: 'inset(0% 0% 100% 0%)' },
+        {
+          clipPath: 'inset(0% 0% 0% 0%)',
+          duration: 0.95,
+          stagger: 0.12,
+          ease: 'power4.out',
           scrollTrigger: {
             trigger: gridRef.current,
             start: 'top 82%',
@@ -95,7 +120,7 @@ export const CoursesCatalog: React.FC<CoursesCatalogProps> = ({ onOpenCoursePage
               <div
                 onClick={() => onOpenCoursePage(course.id)}
                 data-cursor="view"
-                className="relative h-64 overflow-hidden bg-[#F2EDE4] cursor-pointer"
+                className="course-clip-reveal relative h-64 overflow-hidden bg-[#F2EDE4] cursor-pointer"
               >
                 <img
                   src={course.image}
