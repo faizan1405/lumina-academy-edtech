@@ -67,7 +67,25 @@ export function App() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
+    // Hero scrubbed parallax
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ctx = gsap.context(() => {
+      if (!prefersReduced && document.querySelector('#hero-parallax-deck')) {
+        gsap.to('#hero-parallax-deck', {
+          yPercent: 12,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#hero',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }
+    });
+
     return () => {
+      ctx.revert();
       gsap.ticker.remove(tick);
       lenis.destroy();
     };
@@ -193,7 +211,7 @@ export function App() {
               </div>
 
               {/* 3D Perspective Real Photography & Course Deck */}
-              <div className="lg:col-span-6">
+              <div id="hero-parallax-deck" className="lg:col-span-6">
                 <HeroCourseDeck onOpenCoursePage={navigateToCourse} />
               </div>
             </div>
